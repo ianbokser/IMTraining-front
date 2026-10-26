@@ -627,8 +627,11 @@ export default function Home() {
               {/* card secundaria: técnica en video */}
               <div className="absolute -bottom-20 -left-30 hidden w-44 -rotate-3 rounded-2xl border border-line bg-olive p-2.5 shadow-xl sm:block">
                 <div className="relative flex h-[90px] items-center justify-center overflow-hidden rounded-xl bg-ink">
-                  <Dumbbell size={34} className="text-white/25" />
-                  <div className="absolute inset-x-2.5 bottom-2 flex items-center gap-2">
+                  <div className="absolute inset-0">
+                    <AutoPlayVideo src="/Videos%20en%20cada%20ejercicio.mp4" />
+                  </div>
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+                  <div className="absolute inset-x-2.5 bottom-2 z-10 flex items-center gap-2">
                     <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-volt">
                       <Play size={10} className="translate-x-px fill-ink text-ink" />
                     </span>
@@ -1018,10 +1021,18 @@ export default function Home() {
                   </div>
 
                   <div className="flex flex-col gap-0.5 sm:gap-2">
-                    <div className="flex items-end gap-1 sm:gap-2.5">
+                    <div className="flex flex-wrap items-end gap-x-1.5 gap-y-0.5 sm:gap-x-2.5">
                       <span className="font-display text-[20px] font-black leading-[0.9] xs:text-[34px] sm:text-[80px]">
-                        ${fmt(p.precio)}
+                        ${fmt(p.precioPromo != null ? p.precioPromo : p.precio)}
                       </span>
+                      {p.precioPromo != null && (
+                        <span
+                          className="pb-0.5 font-display text-[11px] font-bold leading-tight line-through xs:text-[16px] sm:pb-4 sm:text-[26px]"
+                          style={{ color: mutedColor }}
+                        >
+                          ${fmt(p.precio)}
+                        </span>
+                      )}
                       <span className="kicker pb-0.5 text-[9px] xs:text-[10px] sm:pb-2 sm:text-xs" style={{ color: mutedColor }}>
                         {p.moneda}
                       </span>

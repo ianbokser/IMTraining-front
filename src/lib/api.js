@@ -73,10 +73,6 @@ export const api = {
   },
 
   // --- Pagos ---
-  payOrder(orderId) {
-    return request(`/api/orders/${orderId}/pay`, { method: 'POST' })
-  },
-
   getPaymentProviders() {
     return request('/api/payments/providers')
   },
@@ -86,7 +82,7 @@ export const api = {
   },
 
   // `opts` extra se pasa al provider (ej. { chainId, token } para MetaMask).
-  checkout(orderId, provider = 'simulado', opts = {}) {
+  checkout(orderId, provider, opts = {}) {
     return request(`/api/orders/${orderId}/checkout`, {
       method: 'POST',
       body: JSON.stringify({ provider, ...opts }),
@@ -212,6 +208,20 @@ export const api = {
     return request(`/api/admin/exercises/${id}`, {
       method: 'DELETE',
       headers: authHeader(),
+    })
+  },
+
+  // Precios de los planes (admin): lista con el precio y el precio promocional actuales.
+  adminListPlans() {
+    return request('/api/admin/plans', { headers: authHeader() })
+  },
+
+  // Upsert del precio de un plan. payload: { precio, precioPromo? } en ARS.
+  adminUpdatePlan(planId, payload) {
+    return request(`/api/admin/plans/${planId}`, {
+      method: 'PUT',
+      headers: authHeader(),
+      body: JSON.stringify(payload),
     })
   },
 

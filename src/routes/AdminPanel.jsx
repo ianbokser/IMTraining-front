@@ -13,12 +13,14 @@ import {
   Search,
   Dumbbell,
   Wand2,
+  Tag,
 } from 'lucide-react'
 import Badge from '../components/Badge'
 import Button from '../components/Button'
 import { useAuth } from '../features/auth/AuthContext'
 import { api } from '../lib/api'
 import Ejercicios from './admin/Ejercicios'
+import Precios from './admin/Precios'
 
 const fmtField = (k) =>
   ({
@@ -121,6 +123,9 @@ export default function AdminPanel() {
             <TabButton active={tab === 'ejercicios'} onClick={() => setTab('ejercicios')} icon={Dumbbell}>
               Ejercicios
             </TabButton>
+            <TabButton active={tab === 'precios'} onClick={() => setTab('precios')} icon={Tag}>
+              Precios
+            </TabButton>
           </div>
         </div>
         <div className="relative sm:w-64">
@@ -148,6 +153,8 @@ export default function AdminPanel() {
         </div>
       ) : tab === 'ejercicios' ? (
         <Ejercicios />
+      ) : tab === 'precios' ? (
+        <Precios />
       ) : tab === 'personas' ? (
         <PersonasView
           users={filteredUsers}

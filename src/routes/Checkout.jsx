@@ -57,9 +57,9 @@ export default function Checkout() {
       .then((list) => {
         setProviders(list)
         const firstAvail = list.find((p) => p.disponible) || list[0]
-        setProvider(firstAvail?.id || 'simulado')
+        setProvider(firstAvail?.id || '')
       })
-      .catch(() => setProviders([{ id: 'simulado', nombre: 'Pago de prueba', tipo: 'instant', disponible: true }]))
+      .catch(() => setProviders([]))
   }, [])
 
   // Si hay algún provider de tipo wallet, cargamos las chains disponibles.
@@ -131,7 +131,7 @@ export default function Checkout() {
         setWalletResult(res)
         return
       }
-      // type === 'done' (simulado)
+      // type === 'done'
       setPaidOrderId(created.id)
       setDone(true)
     } catch (e) {
@@ -256,9 +256,16 @@ export default function Checkout() {
           <div className="h-fit space-y-4 md:col-span-2">
             <div className="rounded-2xl border border-volt bg-volt p-5 text-ink shadow-glow sm:rounded-3xl sm:p-8">
               <span className="kicker text-ink/60">{plan.nombre}</span>
-              <p className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
-                ${fmt(plan.precio)}
-                <span className="text-sm font-normal text-ink/60 sm:text-base"> {plan.moneda}</span>
+              <p className="mt-2 flex flex-wrap items-end gap-x-2 gap-y-0.5">
+                <span className="font-display text-3xl font-extrabold sm:text-4xl">
+                  ${fmt(plan.precioPromo != null ? plan.precioPromo : plan.precio)}
+                </span>
+                {plan.precioPromo != null && (
+                  <span className="pb-1 font-display text-base font-bold text-ink/50 line-through sm:text-lg">
+                    ${fmt(plan.precio)}
+                  </span>
+                )}
+                <span className="pb-1 text-sm font-normal text-ink/60 sm:text-base">{plan.moneda}</span>
               </p>
               <ul className="mt-5 space-y-2.5 text-sm">
                 {plan.beneficios.map((b) => (
@@ -343,7 +350,7 @@ export default function Checkout() {
                     </>
                   ) : (
                     <>
-                      <Lock size={18} /> Pagar ${fmt(plan.precio)}
+                      <Lock size={18} /> Pagar ${fmt(plan.precioPromo != null ? plan.precioPromo : plan.precio)}
                     </>
                   )}
                 </Button>
