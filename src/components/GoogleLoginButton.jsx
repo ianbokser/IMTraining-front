@@ -17,16 +17,7 @@ export default function GoogleLoginButton({ onError, text = 'signin_with' }) {
   const { login } = useAuth()
   const [loading, setLoading] = useState(false)
 
-  if (!clientId) {
-    // En dev sin credenciales todavía: mostramos un placeholder discreto para que no
-    // "desaparezca" el espacio del botón, pero no intentamos abrir Google.
-    return (
-      <div className="rounded-xl border border-dashed border-line bg-ink-3/50 px-4 py-3 text-center text-xs text-muted-2">
-        Configurá <code className="text-volt">VITE_GOOGLE_CLIENT_ID</code> en el{' '}
-        <code className="text-volt">.env</code> para habilitar Google.
-      </div>
-    )
-  }
+  if (!clientId) return null
 
   const handleSuccess = async ({ credential }) => {
     if (!credential) {

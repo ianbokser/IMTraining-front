@@ -93,15 +93,19 @@ export default function Login() {
             </Button>
           </form>
 
-          {/* Separador "o" y login con Google */}
-          <div className="relative mt-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-line" />
-            <span className="text-[11px] font-medium uppercase tracking-wider text-muted-2">o</span>
-            <div className="h-px flex-1 bg-line" />
-          </div>
-          <div className="relative mt-4 flex justify-center">
-            <GoogleLoginButton onError={(msg) => setError(msg)} text="signin_with" />
-          </div>
+          {/* Separador "o" y login con Google (solo si hay client id configurado) */}
+          {import.meta.env.VITE_GOOGLE_CLIENT_ID && (
+            <>
+              <div className="relative mt-6 flex items-center gap-3">
+                <div className="h-px flex-1 bg-line" />
+                <span className="text-[11px] font-medium uppercase tracking-wider text-muted-2">o</span>
+                <div className="h-px flex-1 bg-line" />
+              </div>
+              <div className="relative mt-4 flex justify-center">
+                <GoogleLoginButton onError={(msg) => setError(msg)} text="signin_with" />
+              </div>
+            </>
+          )}
 
           <p className="relative mt-5 text-center text-sm text-muted">
             ¿No tenés cuenta?{' '}
