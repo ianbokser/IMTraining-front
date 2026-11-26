@@ -4,6 +4,7 @@ import Button from '../../components/Button'
 import Badge from '../../components/Badge'
 import { Input, Textarea } from '../../components/Field'
 import { api } from '../../lib/api'
+import { VIDEO_ACCEPT } from '../../lib/video-upload'
 
 const EMPTY = {
   nombre: '',
@@ -79,7 +80,7 @@ export default function Ejercicios() {
               <div className="aspect-video w-full bg-ink">
                 {ex.videoThumbnailUrl ? (
                   // eslint-disable-next-line jsx-a11y/img-redundant-alt
-                  <img src={ex.videoThumbnailUrl} alt={ex.nombre} className="h-full w-full object-cover" />
+                  <img src={ex.videoThumbnailUrl} alt={ex.nombre} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <div className="grid h-full w-full place-items-center text-muted-2">
                     {ex.videoEmbedUrl ? <Video size={28} /> : <Dumbbell size={28} />}
@@ -136,18 +137,31 @@ function ExerciseForm({ exercise, onClose, onSaved }) {
   const [form, setForm] = useState({ ...EMPTY, ...(exercise || {}) })
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [videoUploaded, setVideoUploaded] = useState(false)
   const [error, setError] = useState('')
   const fileRef = useRef(null)
+  const uploadRef = useRef(null)
+
+  useEffect(() => () => uploadRef.current?.abort(), [])
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const onPickVideo = async (e) => {
     const file = e.target.files?.[0]
-    if (!file) return
+    if (!file || uploadRef.current) return
+    const controller = new AbortController()
+    uploadRef.current = controller
     setError('')
+    setUploadProgress(0)
     setUploading(true)
     try {
-      const res = await api.adminUploadVideo(file, form.nombre || file.name)
+      const res = await api.adminUploadVideo(file, form.nombre || file.name, {
+        signal: controller.signal,
+        onProgress: setUploadProgress,
+      })
+      if (controller.signal.aborted) return
+      setVideoUploaded(true)
       setForm((f) => ({
         ...f,
         videoProvider: 'bunny',
@@ -156,15 +170,17 @@ function ExerciseForm({ exercise, onClose, onSaved }) {
         videoThumbnailUrl: res.thumbnailUrl,
       }))
     } catch (err) {
-      setError(err.message)
+      if (!controller.signal.aborted) setError(err.message)
     } finally {
-      setUploading(false)
+      uploadRef.current = null
+      if (!controller.signal.aborted) setUploading(false)
       if (fileRef.current) fileRef.current.value = ''
     }
   }
 
   const onSubmit = async (e) => {
     e.preventDefault()
+    if (uploadRef.current || saving) return
     if (!form.nombre.trim()) return setError('El ejercicio necesita un nombre.')
     setSaving(true)
     setError('')
@@ -230,19 +246,24 @@ function ExerciseForm({ exercise, onClose, onSaved }) {
                       <div className="grid h-full w-full place-items-center text-volt"><Video size={20} /></div>
                     )}
                   </div>
-                  <div className="flex-1 text-sm text-muted">Video cargado.</div>
+                  <div className="flex-1 text-sm text-muted">
+                    {videoUploaded ? 'Video subido. Puede tardar unos minutos en estar listo para reproducir.' : 'Video cargado.'}
+                  </div>
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    onClick={() => setForm((f) => ({ ...f, videoId: '', videoEmbedUrl: '', videoThumbnailUrl: '' }))}
+                    onClick={() => {
+                      setVideoUploaded(false)
+                      setForm((f) => ({ ...f, videoId: '', videoEmbedUrl: '', videoThumbnailUrl: '' }))
+                    }}
                   >
                     <Trash2 size={14} /> Quitar
                   </Button>
                 </div>
               ) : (
                 <div>
-                  <input ref={fileRef} type="file" accept="video/*" onChange={onPickVideo} className="hidden" />
+                  <input ref={fileRef} type="file" accept={VIDEO_ACCEPT} onChange={onPickVideo} className="hidden" />
                   <Button
                     type="button"
                     variant="outline"
@@ -250,8 +271,12 @@ function ExerciseForm({ exercise, onClose, onSaved }) {
                     disabled={uploading}
                     onClick={() => fileRef.current?.click()}
                   >
-                    <Upload size={14} /> {uploading ? 'Subiendo…' : 'Subir video a Bunny'}
+                    <Upload size={14} /> {uploading ? `Subiendo… ${uploadProgress}%` : 'Subir video'}
                   </Button>
+                  {uploading && (
+                    <progress className="mt-3 block h-2 w-full accent-volt" max={100} value={uploadProgress} aria-label="Progreso de subida del video" />
+                  )}
+                  <p className="mt-2 text-xs text-muted">Acepta MOV, MP4 y otros formatos de video.</p>
                   <p className="mt-2 text-xs text-muted">
                     O pegá una URL de embed (fallback si no usás Bunny):
                   </p>

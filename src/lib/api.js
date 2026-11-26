@@ -1,4 +1,6 @@
 // Cliente HTTP centralizado. Todo pega al backend real.
+import { videoMetadata, uploadVideoToBunny } from './video-upload'
+
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3006'
 
 // Token guardado por AuthContext, para las rutas protegidas.
@@ -225,12 +227,16 @@ export const api = {
     })
   },
 
-  // Sube un video a Bunny y devuelve { videoId, embedUrl, thumbnailUrl }
-  adminUploadVideo(file, title) {
-    const fd = new FormData()
-    fd.append('file', file)
-    if (title) fd.append('title', title)
-    return upload('/api/admin/videos', fd)
+  // El backend sólo firma; el archivo viaja directo a Bunny, sin buffers del servidor.
+  async adminUploadVideo(file, title, options = {}) {
+    const metadata = videoMetadata(file, title)
+    const credentials = await request('/api/admin/videos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeader() },
+      body: JSON.stringify(metadata),
+      signal: options.signal,
+    })
+    return uploadVideoToBunny(file, { ...credentials, title: metadata.title }, options)
   },
 
   // URL de la plantilla Excel de ejemplo (descarga directa, sin auth).

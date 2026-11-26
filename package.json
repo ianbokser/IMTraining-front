@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "test": "node --test",
     "dev": "vite --host",
     "build": "vite build",
     "lint": "oxlint",
@@ -15,7 +16,8 @@
     "lucide-react": "^1.34.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router-dom": "^7.18.2"
+    "react-router-dom": "^7.18.2",
+    "tus-js-client": "^4.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
